@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
-from typing import Optional, Union
-from selectolax.parser import HTMLParser as SelectolaxParser, Node
+from typing import Optional
+from selectolax.lexbor import LexborHTMLParser as SelectolaxParser
 
 
 class HTMLParser:

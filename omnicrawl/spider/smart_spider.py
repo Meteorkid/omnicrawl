@@ -15,9 +15,8 @@ from dataclasses import dataclass, field
 from typing import AsyncIterator, Optional
 from urllib.parse import urlparse, parse_qs
 
-from omnicrawl.fetchers.base import FetchMode, FetchResult
-from omnicrawl.spider.base import Spider, SpiderItem, SpiderStats
-from omnicrawl.parser.markdown import MarkdownConverter
+from omnicrawl.fetchers.base import FetchResult
+from omnicrawl.spider.base import Spider, SpiderItem
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("smart_spider")

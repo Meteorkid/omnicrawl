@@ -19,7 +19,7 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("proxy_scorer")

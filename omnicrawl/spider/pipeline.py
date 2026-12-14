@@ -17,7 +17,6 @@ Pipeline 模式：Spider 产出的 SpiderItem 经过一系列 Pipeline 处理后
 from __future__ import annotations
 
 import json
-import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Optional

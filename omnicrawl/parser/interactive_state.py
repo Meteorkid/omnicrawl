@@ -7,10 +7,9 @@ Agent 用 click(3) 操作，不需要 CSS 选择器，大幅降低 token 消耗�
 from __future__ import annotations
 
 import hashlib
-import re
 from dataclasses import dataclass, field
 from typing import Optional
-from selectolax.parser import HTMLParser as SelectolaxParser, Node
+from selectolax.lexbor import LexborHTMLParser as SelectolaxParser, LexborNode as Node
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("interactive_state")
@@ -107,7 +106,6 @@ class PageState:
         3. 返回真正发生变化的元素在 other 中的索引
         """
         old_hashes = {elem.hash: elem.index for elem in self.elements if elem.hash}
-        new_hashes = {elem.hash: elem.index for elem in other.elements if elem.hash}
 
         changed_indices: set[int] = set()
         for elem in other.elements:

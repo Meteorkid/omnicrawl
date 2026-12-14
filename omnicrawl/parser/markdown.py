@@ -77,7 +77,7 @@ class MarkdownConverter:
 
     def _convert_selectolax(self, html: str) -> str:
         """使用 selectolax 高性能解析"""
-        from selectolax.parser import HTMLParser as SelectolaxParser
+        from selectolax.lexbor import LexborHTMLParser as SelectolaxParser
 
         tree = SelectolaxParser(html)
 
@@ -260,7 +260,6 @@ class MarkdownConverter:
 
         # 执行转换
         raw_md = self._raw_convert(html)
-        raw_tokens = self.token_count(raw_md)
 
         # 应用 compact
         if self._compact:

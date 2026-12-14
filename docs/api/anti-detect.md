@@ -14,7 +14,7 @@
 
 ## CaptchaDetector
 
-::: omnicrawl.anti_detect.captcha_detector.CaptchaDetector
+::: omnicrawl.anti_detect.captcha_solver.CaptchaDetector
     options:
       show_source: false
 

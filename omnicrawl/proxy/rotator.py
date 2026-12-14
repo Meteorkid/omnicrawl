@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import threading
 import time
-from typing import Optional, Callable
+from typing import Optional
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("proxy")

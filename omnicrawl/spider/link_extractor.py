@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from typing import Optional
-from urllib.parse import urljoin, urlparse, urlunparse, ParseResult
+from urllib.parse import urljoin, urlparse, urlunparse
 
 from omnicrawl.parser.html_parser import HTMLParser
 from omnicrawl.utils.logger import get_logger

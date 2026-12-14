@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 from omnicrawl.fetchers.base import FetchMode
 from omnicrawl.utils.logger import get_logger
 
