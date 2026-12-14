@@ -63,7 +63,7 @@ class RateLimiter:
         count = self._block_count.get(domain, 0) + 1
         self._block_count[domain] = count
         new_delay = min(
-            self._min_delay * (self._backoff_factor ** count),
+            self._min_delay * (self._backoff_factor**count),
             self._max_delay,
         )
         self._domain_delays[domain] = new_delay

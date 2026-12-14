@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import threading
 import time
-from typing import Optional, Callable
+from typing import Optional
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("proxy")
@@ -107,6 +107,7 @@ class ProxyRotator:
             raise ValueError("权重数量必须与代理数量一致")
         if strategy == "scored" and scorer is None:
             from omnicrawl.proxy.scorer import ProxyScorer
+
             self._scorer = ProxyScorer()
 
     def next(self) -> str:
@@ -137,7 +138,11 @@ class ProxyRotator:
             return self.next() if self._proxies else None
 
         # 收集有令牌的代理
-        available = [p for p in self._proxies if p in self._buckets and self._buckets[p].acquire()]
+        available = [
+            p
+            for p in self._proxies
+            if p in self._buckets and self._buckets[p].acquire()
+        ]
         if not available:
             return None
 
@@ -149,7 +154,10 @@ class ProxyRotator:
             avail_weights = [self._weights[self._proxies.index(p)] for p in available]
             proxy = random.choices(available, weights=avail_weights, k=1)[0]
         elif self._strategy == "scored":
-            scores = [(p, self._scorer.get_score(p) if self._scorer else 50.0) for p in available]
+            scores = [
+                (p, self._scorer.get_score(p) if self._scorer else 50.0)
+                for p in available
+            ]
             proxy = max(scores, key=lambda x: x[1])[0]
         else:  # round_robin
             proxy = available[self._available_index % len(available)]

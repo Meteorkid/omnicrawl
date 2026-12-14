@@ -19,7 +19,9 @@ class RedisStore(StateStore):
         prefix: 键前缀，避免命名冲突
     """
 
-    def __init__(self, url: str = "redis://localhost:6379/0", prefix: str = "omnicrawl:") -> None:
+    def __init__(
+        self, url: str = "redis://localhost:6379/0", prefix: str = "omnicrawl:"
+    ) -> None:
         self._url = url
         self._prefix = prefix
         self._redis = None

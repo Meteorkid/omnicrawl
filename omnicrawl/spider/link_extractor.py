@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from typing import Optional
-from urllib.parse import urljoin, urlparse, urlunparse, ParseResult
+from urllib.parse import urljoin, urlparse, urlunparse
 
 from omnicrawl.parser.html_parser import HTMLParser
 from omnicrawl.utils.logger import get_logger
@@ -106,10 +106,16 @@ class LinkExtractor:
         fragment = "" if self._strip_fragment else parsed.fragment
         query = "" if self._strip_query else parsed.query
 
-        return urlunparse((
-            parsed.scheme, parsed.netloc, parsed.path,
-            parsed.params, query, fragment,
-        ))
+        return urlunparse(
+            (
+                parsed.scheme,
+                parsed.netloc,
+                parsed.path,
+                parsed.params,
+                query,
+                fragment,
+            )
+        )
 
     def _should_follow(self, url: str) -> bool:
         """判断是否应该跟踪此链接"""
@@ -131,7 +137,11 @@ class LinkExtractor:
                 return False
 
         # 排除静态资源
-        if re.search(r"\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|mp4|mp3|zip|pdf)(\?|$)", url, re.IGNORECASE):
+        if re.search(
+            r"\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|mp4|mp3|zip|pdf)(\?|$)",
+            url,
+            re.IGNORECASE,
+        ):
             return False
 
         return True

@@ -64,3 +64,11 @@ docs = ["mkdocs>=1.5", "mkdocs-material>=9.0", "mkdocstrings[python]>=0.24"]
 
 [project.scripts]
 omnicrawl = "omnicrawl.cli:main"
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# 显式锁定规则集：CI 里 ruff 未锁版本，新版默认规则扩张曾让 lint 一夜多出 287 条。
+# 这里保持 ruff 经典默认（E4/E7/E9/F），扩规则应单独评审、逐类开启。
+select = ["E4", "E7", "E9", "F"]

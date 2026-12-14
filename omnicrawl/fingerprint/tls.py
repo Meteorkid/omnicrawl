@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import random
-from typing import Optional, Union
+from typing import Optional
 from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("fingerprint")
@@ -11,21 +11,45 @@ logger = get_logger("fingerprint")
 # curl_cffi 支持的浏览器指纹（按类型分组）
 BROWSER_PROFILES = {
     "chrome": [
-        "chrome99", "chrome100", "chrome101", "chrome104", "chrome107",
-        "chrome110", "chrome116", "chrome119", "chrome120", "chrome123",
-        "chrome124", "chrome131", "chrome133a", "chrome136", "chrome142",
-        "chrome145", "chrome146",
+        "chrome99",
+        "chrome100",
+        "chrome101",
+        "chrome104",
+        "chrome107",
+        "chrome110",
+        "chrome116",
+        "chrome119",
+        "chrome120",
+        "chrome123",
+        "chrome124",
+        "chrome131",
+        "chrome133a",
+        "chrome136",
+        "chrome142",
+        "chrome145",
+        "chrome146",
     ],
     "safari": [
-        "safari153", "safari155", "safari170", "safari180", "safari184",
-        "safari260", "safari2601",
+        "safari153",
+        "safari155",
+        "safari170",
+        "safari180",
+        "safari184",
+        "safari260",
+        "safari2601",
     ],
     "firefox": [
-        "firefox133", "firefox135", "firefox144", "firefox147",
+        "firefox133",
+        "firefox135",
+        "firefox144",
+        "firefox147",
     ],
     "edge": ["edge99", "edge101"],
     "safari_ios": [
-        "safari172_ios", "safari180_ios", "safari184_ios", "safari260_ios",
+        "safari172_ios",
+        "safari180_ios",
+        "safari184_ios",
+        "safari260_ios",
     ],
     "chrome_android": ["chrome99_android", "chrome131_android"],
     "tor": ["tor145"],

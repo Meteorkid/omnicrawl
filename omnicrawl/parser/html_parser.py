@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
-from typing import Optional, Union
-from selectolax.parser import HTMLParser as SelectolaxParser, Node
+from typing import Optional
+from selectolax.lexbor import LexborHTMLParser as SelectolaxParser
 
 
 class HTMLParser:
@@ -81,7 +81,6 @@ class HTMLParser:
 
     def meta(self, name: str) -> str:
         """获取 meta 标签内容"""
-        return (
-            self.css_first(f'meta[name="{name}"]::attr(content)')
-            or self.css_first(f'meta[property="{name}"]::attr(content)')
+        return self.css_first(f'meta[name="{name}"]::attr(content)') or self.css_first(
+            f'meta[property="{name}"]::attr(content)'
         )

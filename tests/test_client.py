@@ -74,13 +74,15 @@ class TestOmniClientFetch:
     async def test_markdown_conversion(self):
         async with OmniClient(mode=FetchMode.HTTP) as client:
             result = await client.get("https://example.com")
-            assert "Example Domain" in result.markdown
+            # example.com 改版后 H1 在 <header> 里，转换器按设计剥掉
+            # header/nav 等噪音标签，标题不在正文输出中；断言正文文案
+            assert "documentation examples" in result.markdown
 
     @pytest.mark.asyncio
     async def test_text_extraction(self):
         async with OmniClient(mode=FetchMode.HTTP) as client:
             result = await client.get("https://example.com")
-            assert "Example Domain" in result.text
+            assert "documentation examples" in result.text
 
 
 class TestOmniClientMethods:

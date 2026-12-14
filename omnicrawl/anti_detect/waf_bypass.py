@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 from omnicrawl.fetchers.base import FetchMode
 from omnicrawl.utils.logger import get_logger
 
@@ -13,6 +12,7 @@ logger = get_logger("waf_bypass")
 @dataclass
 class WAFProfile:
     """WAF 特征配置"""
+
     name: str
     description: str
     recommended_mode: FetchMode
@@ -75,7 +75,9 @@ class WAFBypass:
     def __init__(self, waf_type: str = "generic"):
         self._profile = WAF_PROFILES.get(waf_type)
         if self._profile is None:
-            logger.warning(f"未知 WAF 类型 '{waf_type}'，使用通用配置。可用: {list(WAF_PROFILES.keys())}")
+            logger.warning(
+                f"未知 WAF 类型 '{waf_type}'，使用通用配置。可用: {list(WAF_PROFILES.keys())}"
+            )
             self._profile = WAF_PROFILES["generic"]
 
     @property
@@ -89,6 +91,7 @@ class WAFBypass:
     def get_tls_fingerprint(self) -> str:
         """获取推荐的 TLS 指纹（随机选择一个）"""
         import random
+
         if self._profile.tls_fingerprints:
             return random.choice(self._profile.tls_fingerprints)
         return "chrome"

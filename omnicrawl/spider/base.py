@@ -21,6 +21,7 @@ logger = get_logger("spider")
 @dataclass
 class SpiderItem:
     """Spider 采集项"""
+
     data: dict
     url: str = ""
     markdown: str = ""  # LLM 友好的 Markdown
@@ -29,6 +30,7 @@ class SpiderItem:
 @dataclass
 class SpiderStats:
     """Spider 统计"""
+
     requests: int = 0
     items: int = 0
     errors: int = 0
@@ -262,6 +264,7 @@ class CrawlSpider(Spider):
         """延迟创建链接提取器"""
         if self._link_extractor is None:
             from omnicrawl.spider.link_extractor import LinkExtractor
+
             self._link_extractor = LinkExtractor(
                 allow_patterns=self.follow_patterns or None,
                 deny_patterns=self.deny_patterns or None,
@@ -316,7 +319,9 @@ class CrawlSpider(Spider):
                         new_links.append((link, depth + 1))
                 if new_links:
                     await self._queue_extend(new_links)
-                logger.debug("深度 %d: 从 %s 发现 %d 个新链接", depth, url, len(new_links))
+                logger.debug(
+                    "深度 %d: 从 %s 发现 %d 个新链接", depth, url, len(new_links)
+                )
 
             if self.download_delay > 0:
                 await asyncio.sleep(self.download_delay)
@@ -347,7 +352,12 @@ class CrawlSpider(Spider):
         path = Path(self.checkpoint_file)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        logger.debug("断点已保存: %s (%d 已访问, %d 队列)", path, len(self._local_visited), len(self._local_queue))
+        logger.debug(
+            "断点已保存: %s (%d 已访问, %d 队列)",
+            path,
+            len(self._local_visited),
+            len(self._local_queue),
+        )
 
     def _load_checkpoint(self) -> bool:
         """加载断点（store 模式下跳过，数据已在 store 中）"""
@@ -371,7 +381,8 @@ class CrawlSpider(Spider):
             self.stats.blocked = stats.get("blocked", 0)
             logger.info(
                 "从断点恢复: %d 已访问, %d 队列中",
-                len(self._local_visited), len(self._local_queue)
+                len(self._local_visited),
+                len(self._local_queue),
             )
             return True
         except Exception as e:
@@ -425,8 +436,10 @@ class CrawlSpider(Spider):
                         all_items.extend(result)
 
                 processed_since_checkpoint += len(batch)
-                if (self.checkpoint_file
-                        and processed_since_checkpoint >= self.checkpoint_interval):
+                if (
+                    self.checkpoint_file
+                    and processed_since_checkpoint >= self.checkpoint_interval
+                ):
                     self._save_checkpoint()
                     processed_since_checkpoint = 0
 
@@ -436,7 +449,9 @@ class CrawlSpider(Spider):
 
         visited = len(self._local_visited) if not self._store else -1
         logger.info("CrawlSpider 完成: %s (访问 %d 个 URL)", self.stats, visited)
-        await self.plugins.trigger_finish(self, {"items": len(all_items), "visited": visited})
+        await self.plugins.trigger_finish(
+            self, {"items": len(all_items), "visited": visited}
+        )
         return all_items
 
     async def stream(self) -> AsyncIterator[SpiderItem]:
@@ -470,7 +485,9 @@ class CrawlSpider(Spider):
                 for url, depth in batch:
                     async with semaphore:
                         try:
-                            items = await self._process_url_with_depth(client, url, depth)
+                            items = await self._process_url_with_depth(
+                                client, url, depth
+                            )
                             for item in items:
                                 yield item
                         except Exception as e:
@@ -478,8 +495,10 @@ class CrawlSpider(Spider):
                             logger.error("流式处理失败: %s - %s", url, e)
 
                     processed_since_checkpoint += 1
-                    if (self.checkpoint_file
-                            and processed_since_checkpoint >= self.checkpoint_interval):
+                    if (
+                        self.checkpoint_file
+                        and processed_since_checkpoint >= self.checkpoint_interval
+                    ):
                         self._save_checkpoint()
                         processed_since_checkpoint = 0
 

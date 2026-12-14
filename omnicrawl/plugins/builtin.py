@@ -76,7 +76,12 @@ class StatsPlugin(Plugin):
     def _log_stats(self, elapsed: float) -> None:
         logger.info(
             "统计: 请求=%d 响应=%d 错误=%d 丢弃=%d 数据项=%d 耗时=%.1fs",
-            self.requests, self.responses, self.errors, self.blocked, self.items, elapsed,
+            self.requests,
+            self.responses,
+            self.errors,
+            self.blocked,
+            self.items,
+            elapsed,
         )
 
     @property
@@ -101,6 +106,7 @@ class FilterPlugin(Plugin):
         deny_patterns: Optional[list[str]] = None,
     ):
         import re
+
         self._allow = [re.compile(p) for p in (allow_patterns or [])]
         self._deny = [re.compile(p) for p in (deny_patterns or [])]
 
