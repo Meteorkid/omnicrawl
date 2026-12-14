@@ -152,7 +152,9 @@ class PluginManager:
                 logger.error("插件 '%s' on_request 失败: %s", p.name, e)
         return current
 
-    async def trigger_response(self, url: str, result: FetchResult) -> Optional[FetchResult]:
+    async def trigger_response(
+        self, url: str, result: FetchResult
+    ) -> Optional[FetchResult]:
         """分发 on_response 钩子。返回 None 表示丢弃响应。"""
         current = result
         for p in self._plugins:

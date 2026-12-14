@@ -170,9 +170,16 @@ def apply_config_to_client(config: dict[str, Any]) -> dict[str, Any]:
         OmniClient kwargs
     """
     client_keys = {
-        "mode", "fingerprint", "proxy_pool", "waf",
-        "min_delay", "max_retries", "max_concurrent",
-        "auto_fallback", "session_manager", "captcha_api_key",
+        "mode",
+        "fingerprint",
+        "proxy_pool",
+        "waf",
+        "min_delay",
+        "max_retries",
+        "max_concurrent",
+        "auto_fallback",
+        "session_manager",
+        "captcha_api_key",
     }
     return {k: v for k, v in config.items() if k in client_keys}
 

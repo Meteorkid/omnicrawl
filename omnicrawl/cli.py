@@ -29,14 +29,16 @@ app = typer.Typer(
 # 格式选项
 FORMAT_OPTION = typer.Option(
     "markdown",
-    "--format", "-f",
+    "--format",
+    "-f",
     help="输出格式: json, markdown, text, html",
 )
 
 # 模式选项
 MODE_OPTION = typer.Option(
     "auto",
-    "--mode", "-m",
+    "--mode",
+    "-m",
     help="抓取模式: http, browser, camoufox, stealth, auto",
 )
 
@@ -47,7 +49,9 @@ def _parse_mode(mode_str: str) -> FetchMode:
     mapping["auto"] = FetchMode.AUTO
     mode = mapping.get(mode_str.lower())
     if mode is None:
-        raise typer.BadParameter(f"未知模式: {mode_str}，可选: {', '.join(mapping.keys())}")
+        raise typer.BadParameter(
+            f"未知模式: {mode_str}，可选: {', '.join(mapping.keys())}"
+        )
     return mode
 
 
@@ -87,7 +91,9 @@ def fetch(
     mode: str = MODE_OPTION,
     fmt: str = FORMAT_OPTION,
     timeout: float = typer.Option(30.0, "--timeout", "-t", help="超时时间（秒）"),
-    header: list[str] = typer.Option([], "--header", "-H", help="自定义请求头 (key:value)"),
+    header: list[str] = typer.Option(
+        [], "--header", "-H", help="自定义请求头 (key:value)"
+    ),
     proxy: Optional[str] = typer.Option(None, "--proxy", "-p", help="代理地址"),
     waf: Optional[str] = typer.Option(None, "--waf", "-w", help="WAF 策略名称"),
     fingerprint: str = typer.Option("chrome", "--fingerprint", help="TLS 指纹"),
@@ -100,8 +106,13 @@ def fetch(
     from omnicrawl.config import load_config, merge_cli_config, apply_config_to_client
 
     config_data = load_config()
-    cli_args = {"mode": mode, "fingerprint": fingerprint, "waf": waf,
-                "max_retries": max_retries, "timeout": timeout}
+    cli_args = {
+        "mode": mode,
+        "fingerprint": fingerprint,
+        "waf": waf,
+        "max_retries": max_retries,
+        "timeout": timeout,
+    }
     merged = merge_cli_config(cli_args, config_data, preset=preset)
 
     fetch_mode = _parse_mode(merged.get("mode", "auto"))
@@ -109,6 +120,7 @@ def fetch(
 
     async def _run():
         from omnicrawl import OmniClient
+
         client_kwargs = apply_config_to_client(merged)
         client_kwargs["mode"] = fetch_mode
         client_kwargs["auto_fallback"] = not no_fallback
@@ -138,11 +150,15 @@ def batch(
     fmt: str = FORMAT_OPTION,
     concurrency: int = typer.Option(5, "--concurrency", "-c", help="并发数"),
     timeout: float = typer.Option(30.0, "--timeout", "-t", help="超时时间（秒）"),
-    header: list[str] = typer.Option([], "--header", "-H", help="自定义请求头 (key:value)"),
+    header: list[str] = typer.Option(
+        [], "--header", "-H", help="自定义请求头 (key:value)"
+    ),
     proxy: Optional[str] = typer.Option(None, "--proxy", "-p", help="代理地址"),
     waf: Optional[str] = typer.Option(None, "--waf", "-w", help="WAF 策略名称"),
     preset: Optional[str] = typer.Option(None, "--preset", help="使用配置预设"),
-    output_dir: Optional[Path] = typer.Option(None, "--output-dir", "-d", help="输出目录（每个 URL 一个文件）"),
+    output_dir: Optional[Path] = typer.Option(
+        None, "--output-dir", "-d", help="输出目录（每个 URL 一个文件）"
+    ),
 ):
     """批量抓取多个 URL"""
     from omnicrawl.config import load_config, merge_cli_config, apply_config_to_client
@@ -156,6 +172,7 @@ def batch(
 
     async def _run():
         from omnicrawl import OmniClient
+
         client_kwargs = apply_config_to_client(merged)
         client_kwargs["mode"] = fetch_mode
 
@@ -198,11 +215,15 @@ def batch(
 @app.command(name="convert")
 def convert_cmd(
     file: Path = typer.Argument(..., help="HTML 文件路径"),
-    fmt: str = typer.Option("markdown", "--format", "-f", help="输出格式: markdown, text, json"),
+    fmt: str = typer.Option(
+        "markdown", "--format", "-f", help="输出格式: markdown, text, json"
+    ),
     compact: bool = typer.Option(False, "--compact", help="紧凑模式（移除噪音）"),
     strip_links: bool = typer.Option(False, "--strip-links", help="移除链接"),
     strip_images: bool = typer.Option(False, "--strip-images", help="移除图片"),
-    max_tokens: Optional[int] = typer.Option(None, "--max-tokens", help="最大 token 数"),
+    max_tokens: Optional[int] = typer.Option(
+        None, "--max-tokens", help="最大 token 数"
+    ),
     output: Optional[Path] = typer.Option(None, "--output", "-o", help="输出到文件"),
 ):
     """将 HTML 文件转换为 Markdown"""
@@ -230,6 +251,7 @@ def convert_cmd(
         # 先转 markdown，再做简单的去格式
         md = converter.convert(html)
         import re
+
         text = re.sub(r"[#*_`\[\]()~>|-]", "", md)
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
     else:
@@ -246,6 +268,7 @@ def convert_cmd(
 def version():
     """显示版本信息"""
     from omnicrawl import __version__
+
     typer.echo(f"omnicrawl {__version__}")
 
 
@@ -270,7 +293,9 @@ def config(
         path = find_config()
         if path is None:
             typer.echo("📋 未找到配置文件，使用默认设置")
-            typer.echo(f"搜索路径: {[str(p) for p in [Path.cwd() / 'omnicrawl.toml', Path.home() / 'omnicrawl.toml']]}")
+            typer.echo(
+                f"搜索路径: {[str(p) for p in [Path.cwd() / 'omnicrawl.toml', Path.home() / 'omnicrawl.toml']]}"
+            )
             return
 
         config_data = load_config(path)
@@ -295,7 +320,9 @@ def config(
                     for k, v in p.items():
                         typer.echo(f"  {k} = {v!r}")
                 else:
-                    typer.echo(f"❌ 预设 '{preset}' 不存在，可用: {', '.join(presets.keys())}")
+                    typer.echo(
+                        f"❌ 预设 '{preset}' 不存在，可用: {', '.join(presets.keys())}"
+                    )
             else:
                 typer.echo("[presets]")
                 for name, values in presets.items():
@@ -321,6 +348,7 @@ def _parse_headers(header_list: list[str]) -> dict[str, str]:
 def _url_to_filename(url: str, index: int) -> str:
     """将 URL 转换为安全的文件名"""
     import re
+
     # 移除协议前缀
     name = re.sub(r"^https?://", "", url)
     # 替换非字母数字字符

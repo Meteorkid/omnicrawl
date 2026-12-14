@@ -14,6 +14,7 @@ logger = get_logger("proxy_validator")
 @dataclass
 class ProxyStatus:
     """代理状态"""
+
     proxy: str
     alive: bool
     latency: float = 0.0  # 延迟（秒）
@@ -66,7 +67,14 @@ class ProxyValidator:
                     alive=alive,
                     latency=latency,
                     last_check=time.time(),
-                    fail_count=0 if alive else (self._status.get(proxy, ProxyStatus(proxy=proxy, alive=False)).fail_count + 1),
+                    fail_count=0
+                    if alive
+                    else (
+                        self._status.get(
+                            proxy, ProxyStatus(proxy=proxy, alive=False)
+                        ).fail_count
+                        + 1
+                    ),
                 )
                 self._status[proxy] = status
 
@@ -79,7 +87,9 @@ class ProxyValidator:
 
         except Exception as e:
             latency = time.time() - start
-            prev_fails = self._status.get(proxy, ProxyStatus(proxy=proxy, alive=False)).fail_count
+            prev_fails = self._status.get(
+                proxy, ProxyStatus(proxy=proxy, alive=False)
+            ).fail_count
             status = ProxyStatus(
                 proxy=proxy,
                 alive=False,
@@ -109,7 +119,8 @@ class ProxyValidator:
     def get_alive(self, proxies: list[str]) -> list[str]:
         """获取已知可用的代理列表（基于上次检查结果）"""
         return [
-            p for p in proxies
+            p
+            for p in proxies
             if p in self._status
             and self._status[p].alive
             and self._status[p].fail_count < self._max_failures

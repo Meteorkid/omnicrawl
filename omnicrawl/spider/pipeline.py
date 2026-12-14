@@ -65,7 +65,7 @@ class CleanPipeline(PipelineBase):
                 if self._strip:
                     v = v.strip()
                 if self._max_len and len(v) > self._max_len:
-                    v = v[:self._max_len]
+                    v = v[: self._max_len]
             if self._remove_empty and not v and v != 0:
                 continue
             cleaned_data[k] = v
@@ -97,7 +97,9 @@ class ValidatePipeline(PipelineBase):
 
         # 检查最少字段数
         if len(item.data) < self._min_fields:
-            logger.debug("丢弃字段数不足的数据项 (%d < %d)", len(item.data), self._min_fields)
+            logger.debug(
+                "丢弃字段数不足的数据项 (%d < %d)", len(item.data), self._min_fields
+            )
             return None
 
         return item
@@ -232,7 +234,9 @@ class Pipeline:
     async def close(self) -> None:
         for stage in self._stages:
             await stage.close()
-        logger.info("管道处理完成: 通过 %d, 丢弃 %d", self._total_processed, self._total_dropped)
+        logger.info(
+            "管道处理完成: 通过 %d, 丢弃 %d", self._total_processed, self._total_dropped
+        )
 
     @property
     def processed(self) -> int:

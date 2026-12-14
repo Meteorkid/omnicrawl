@@ -40,6 +40,7 @@ class BrowserFetcher(BaseFetcher):
     async def _ensure_browser(self):
         if self._browser is None:
             from playwright.async_api import async_playwright
+
             self._playwright = await async_playwright().start()
             self._browser = await self._playwright.chromium.launch(
                 headless=self._headless,
@@ -86,7 +87,9 @@ class BrowserFetcher(BaseFetcher):
         context = await self._browser.new_context(**context_kwargs)
         try:
             page = await context.new_page()
-            resp = await page.goto(url, wait_until="domcontentloaded", timeout=int(timeout * 1000))
+            resp = await page.goto(
+                url, wait_until="domcontentloaded", timeout=int(timeout * 1000)
+            )
 
             if wait_for:
                 await page.wait_for_selector(wait_for, timeout=int(timeout * 1000))

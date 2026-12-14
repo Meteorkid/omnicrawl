@@ -72,10 +72,17 @@ class CamoufoxFetcher(BaseFetcher):
         fc = None
         if self._identity is None:
             try:
-                from omnicrawl.anti_detect.fingerprint_consistency import FingerprintConsistency
+                from omnicrawl.anti_detect.fingerprint_consistency import (
+                    FingerprintConsistency,
+                )
+
                 fc = FingerprintConsistency()
                 self._identity = fc.random_identity()
-                logger.info("自动选择指纹身份: %s (%s)", self._identity.os, self._identity.browser_name)
+                logger.info(
+                    "自动选择指纹身份: %s (%s)",
+                    self._identity.os,
+                    self._identity.browser_name,
+                )
             except Exception as e:
                 logger.debug("指纹一致性模块不可用，跳过: %s", e)
 
@@ -83,18 +90,21 @@ class CamoufoxFetcher(BaseFetcher):
         if self._identity is not None:
             try:
                 if fc is None:
-                    from omnicrawl.anti_detect.fingerprint_consistency import FingerprintConsistency
+                    from omnicrawl.anti_detect.fingerprint_consistency import (
+                        FingerprintConsistency,
+                    )
+
                     fc = FingerprintConsistency()
                 all_overrides = fc.get_js_overrides(self._identity)
                 self._js_overrides = {
-                    k: v for k, v in all_overrides.items()
-                    if k.startswith("navigator.")
+                    k: v for k, v in all_overrides.items() if k.startswith("navigator.")
                 }
             except Exception:
                 pass
 
         if self._camoufox_class is None:
             from camoufox.async_api import AsyncCamoufox
+
             self._camoufox_class = AsyncCamoufox
 
         kwargs = {
@@ -115,7 +125,10 @@ class CamoufoxFetcher(BaseFetcher):
         self._context_manager = self._camoufox_class(**kwargs)
         try:
             self._browser = await self._context_manager.__aenter__()
-            logger.info("Camoufox 浏览器已启动 (identity=%s)", self._identity.os if self._identity else "auto")
+            logger.info(
+                "Camoufox 浏览器已启动 (identity=%s)",
+                self._identity.os if self._identity else "auto",
+            )
         except Exception:
             self._context_manager = None
             raise
@@ -149,13 +162,17 @@ class CamoufoxFetcher(BaseFetcher):
             if headers:
                 await page.set_extra_http_headers(headers)
 
-            resp = await page.goto(url, wait_until="domcontentloaded", timeout=int(timeout * 1000))
+            resp = await page.goto(
+                url, wait_until="domcontentloaded", timeout=int(timeout * 1000)
+            )
 
             if wait_for:
                 await page.wait_for_selector(wait_for, timeout=int(timeout * 1000))
             else:
                 try:
-                    await page.wait_for_load_state("networkidle", timeout=int(min(timeout, 30) * 1000))
+                    await page.wait_for_load_state(
+                        "networkidle", timeout=int(min(timeout, 30) * 1000)
+                    )
                 except Exception:
                     pass
 

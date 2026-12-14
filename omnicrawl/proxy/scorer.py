@@ -28,16 +28,17 @@ logger = get_logger("proxy_scorer")
 @dataclass
 class ProxyStats:
     """代理统计数据"""
+
     proxy: str
     total_requests: int = 0
     success_count: int = 0
     failure_count: int = 0
-    block_count: int = 0          # 被 WAF 拦截次数
-    consecutive_fails: int = 0    # 连续失败次数
-    avg_latency: float = 0.0      # 平均延迟（秒）
-    last_used: float = 0.0        # 最后使用时间
-    last_blocked: float = 0.0     # 最后被封时间
-    first_seen: float = 0.0       # 首次使用时间
+    block_count: int = 0  # 被 WAF 拦截次数
+    consecutive_fails: int = 0  # 连续失败次数
+    avg_latency: float = 0.0  # 平均延迟（秒）
+    last_used: float = 0.0  # 最后使用时间
+    last_blocked: float = 0.0  # 最后被封时间
+    first_seen: float = 0.0  # 首次使用时间
 
     @property
     def success_rate(self) -> float:
@@ -58,8 +59,8 @@ class ProxyStats:
 _WEIGHT_LATENCY = 0.3
 _WEIGHT_SUCCESS = 0.4
 _WEIGHT_BLOCK = 0.3
-_PENALTY_CONSECUTIVE_FAIL = 5.0   # 每次连续失败扣 5 分
-_PENALTY_RECENT_BLOCK = 10.0      # 最近被封额外扣分
+_PENALTY_CONSECUTIVE_FAIL = 5.0  # 每次连续失败扣 5 分
+_PENALTY_RECENT_BLOCK = 10.0  # 最近被封额外扣分
 
 
 class ProxyScorer:
@@ -106,7 +107,9 @@ class ProxyScorer:
             stats.avg_latency = latency
         else:
             stats.avg_latency = stats.avg_latency * 0.7 + latency * 0.3
-        logger.debug("记录成功: %s (%.2fs, score=%.1f)", proxy, latency, self.get_score(proxy))
+        logger.debug(
+            "记录成功: %s (%.2fs, score=%.1f)", proxy, latency, self.get_score(proxy)
+        )
 
     def record_failure(self, proxy: str, error: str = "") -> None:
         """记录失败的请求"""
@@ -115,7 +118,9 @@ class ProxyScorer:
         stats.failure_count += 1
         stats.consecutive_fails += 1
         stats.last_used = time.time()
-        logger.debug("记录失败: %s (%s, 连续失败 %d)", proxy, error, stats.consecutive_fails)
+        logger.debug(
+            "记录失败: %s (%s, 连续失败 %d)", proxy, error, stats.consecutive_fails
+        )
 
     def record_blocked(self, proxy: str) -> None:
         """记录被 WAF 拦截"""

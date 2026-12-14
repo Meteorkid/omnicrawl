@@ -19,8 +19,15 @@ __all__ = ["InteractiveElement", "PageState", "InteractiveStateExtractor"]
 
 # 可交互的 HTML 标签
 INTERACTIVE_TAGS = {
-    "a", "button", "input", "textarea", "select", "option",
-    "details", "summary", "label",
+    "a",
+    "button",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "details",
+    "summary",
+    "label",
 }
 
 # 有内容含义的标签（即使不可交互也值得提取文本）
@@ -30,21 +37,22 @@ CONTENT_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "td", "th", "li", "span
 @dataclass
 class InteractiveElement:
     """一个可交互元素"""
-    index: int                    # 全局索引号
-    tag: str                      # HTML 标签名
-    element_type: str = ""        # input type, button type 等
-    text: str = ""                # 显示文本
-    placeholder: str = ""         # placeholder
-    href: str = ""                # 链接目标
-    id: str = ""                  # 元素 id
-    classes: str = ""             # class 属性
-    name: str = ""                # name 属性
-    value: str = ""               # value 属性
-    disabled: bool = False        # 是否禁用
-    visible: bool = True          # 是否可见（aria-hidden, display:none 等）
-    depth: int = 0                # DOM 深度（用于缩进显示）
-    children_text: str = ""       # 子元素文本（用于 button/a 等有内容的元素）
-    hash: str = ""                # 元素指纹（用于增量检测）
+
+    index: int  # 全局索引号
+    tag: str  # HTML 标签名
+    element_type: str = ""  # input type, button type 等
+    text: str = ""  # 显示文本
+    placeholder: str = ""  # placeholder
+    href: str = ""  # 链接目标
+    id: str = ""  # 元素 id
+    classes: str = ""  # class 属性
+    name: str = ""  # name 属性
+    value: str = ""  # value 属性
+    disabled: bool = False  # 是否禁用
+    visible: bool = True  # 是否可见（aria-hidden, display:none 等）
+    depth: int = 0  # DOM 深度（用于缩进显示）
+    children_text: str = ""  # 子元素文本（用于 button/a 等有内容的元素）
+    hash: str = ""  # 元素指纹（用于增量检测）
 
     def to_state_line(self, delta: bool = False) -> str:
         """转换为 state 格式的单行输出"""
@@ -73,6 +81,7 @@ class InteractiveElement:
 @dataclass
 class PageState:
     """页面交互状态快照"""
+
     url: str = ""
     title: str = ""
     elements: list[InteractiveElement] = field(default_factory=list)
@@ -164,11 +173,15 @@ class InteractiveStateExtractor:
 
         logger.info(
             "提取了 %d 个交互元素, url=%s, title=%s",
-            len(state.elements), url, state.title,
+            len(state.elements),
+            url,
+            state.title,
         )
         return state
 
-    def _process_node(self, node: Node, depth: int, state: PageState, counter: list[int]):
+    def _process_node(
+        self, node: Node, depth: int, state: PageState, counter: list[int]
+    ):
         """递归处理 DOM 节点（深度优先遍历）"""
         if depth > self._max_depth:
             return
@@ -219,7 +232,10 @@ class InteractiveStateExtractor:
             style_lower = style.lower().replace(" ", "")
             if "display:none" in style_lower or "display: none" in style_lower:
                 return False
-            if "visibility:hidden" in style_lower or "visibility: hidden" in style_lower:
+            if (
+                "visibility:hidden" in style_lower
+                or "visibility: hidden" in style_lower
+            ):
                 return False
             if "opacity:0" in style_lower or "opacity: 0" in style_lower:
                 return False
@@ -242,7 +258,16 @@ class InteractiveStateExtractor:
         attrs = node.attributes
 
         # 按重要性排序的关键属性
-        key_attrs = ["id", "class", "type", "name", "value", "href", "placeholder", "disabled"]
+        key_attrs = [
+            "id",
+            "class",
+            "type",
+            "name",
+            "value",
+            "href",
+            "placeholder",
+            "disabled",
+        ]
         for attr in key_attrs:
             val = attrs.get(attr, "")
             if val:
@@ -267,7 +292,9 @@ class InteractiveStateExtractor:
             child = child.next
         return "".join(parts)
 
-    def _extract_element(self, node: Node, index: int, depth: int) -> InteractiveElement:
+    def _extract_element(
+        self, node: Node, index: int, depth: int
+    ) -> InteractiveElement:
         """从 DOM 节点提取 InteractiveElement"""
         attrs = node.attributes
         tag = node.tag.lower()

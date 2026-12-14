@@ -30,7 +30,12 @@ logger = get_logger("client")
 __all__ = ["OmniClient", "FALLBACK_ORDER"]
 
 # 被封时的降级顺序（从快到慢，从弱到强）
-FALLBACK_ORDER = [FetchMode.HTTP, FetchMode.BROWSER, FetchMode.CAMOUFOX, FetchMode.STEALTH]
+FALLBACK_ORDER = [
+    FetchMode.HTTP,
+    FetchMode.BROWSER,
+    FetchMode.CAMOUFOX,
+    FetchMode.STEALTH,
+]
 
 
 class OmniClient:
@@ -87,8 +92,8 @@ class OmniClient:
         max_concurrent: int = 10,
         auto_fallback: bool = True,
         session_manager: Optional[object] = None,  # SessionManager 实例或 True 自动创建
-        captcha_api_key: Optional[str] = None,      # 验证码云端 API key
-        query_cache_ttl: float = 0,                 # 查询缓存 TTL（秒），0=不启用
+        captcha_api_key: Optional[str] = None,  # 验证码云端 API key
+        query_cache_ttl: float = 0,  # 查询缓存 TTL（秒），0=不启用
     ):
         self._mode = mode
         self._max_retries = max_retries
@@ -107,7 +112,9 @@ class OmniClient:
         self._proxy_rotator = ProxyRotator(proxy_pool) if proxy_pool else None
 
         # 智能限速
-        self._rate_limiter = RateLimiter(min_delay=min_delay, max_concurrent=max_concurrent)
+        self._rate_limiter = RateLimiter(
+            min_delay=min_delay, max_concurrent=max_concurrent
+        )
 
         # Markdown 转换器
         self._converter = MarkdownConverter()
@@ -119,6 +126,7 @@ class OmniClient:
         self._session_mgr = None
         if session_manager is True:
             from omnicrawl.session.manager import SessionManager
+
             self._session_mgr = SessionManager()
         elif session_manager is not None:
             self._session_mgr = session_manager
@@ -127,6 +135,7 @@ class OmniClient:
         self._captcha_solver = None
         if captcha_api_key:
             from omnicrawl.anti_detect.captcha_solver import CaptchaSolver
+
             self._captcha_solver = CaptchaSolver(cloud_api_key=captcha_api_key)
 
         # 抓取器缓存
@@ -136,15 +145,21 @@ class OmniClient:
         self._query_cache = None
         if query_cache_ttl > 0:
             from omnicrawl.utils.cache import QueryCache
+
             self._query_cache = QueryCache(ttl=query_cache_ttl)
 
         # 预选一个指纹身份，供所有 fetcher 复用
         self._identity = None
         try:
-            from omnicrawl.anti_detect.fingerprint_consistency import FingerprintConsistency
+            from omnicrawl.anti_detect.fingerprint_consistency import (
+                FingerprintConsistency,
+            )
+
             fc = FingerprintConsistency()
             self._identity = fc.random_identity()
-            logger.debug("预选指纹身份: %s (%s)", self._identity.os, self._identity.browser_name)
+            logger.debug(
+                "预选指纹身份: %s (%s)", self._identity.os, self._identity.browser_name
+            )
         except Exception as e:
             logger.warning("指纹一致性模块不可用，跳过身份预选: %s", e)
 
@@ -251,10 +266,12 @@ class OmniClient:
             self._rate_limiter.report_success(url)
 
         # 查询缓存：只缓存真正无内容的响应（跳过 200 空页面，可能是 SPA）
-        if (self._query_cache is not None
-                and not result.html
-                and not result.blocked
-                and result.status_code not in (200, 301, 302)):
+        if (
+            self._query_cache is not None
+            and not result.html
+            and not result.blocked
+            and result.status_code not in (200, 301, 302)
+        ):
             cache_params = {}
             if method != "GET":
                 cache_params["method"] = method
@@ -277,7 +294,15 @@ class OmniClient:
         **kwargs,
     ) -> FetchResult:
         """GET 请求（fetch 的快捷方式）"""
-        return await self.fetch(url, method="GET", mode=mode, headers=headers, proxy=proxy, timeout=timeout, **kwargs)
+        return await self.fetch(
+            url,
+            method="GET",
+            mode=mode,
+            headers=headers,
+            proxy=proxy,
+            timeout=timeout,
+            **kwargs,
+        )
 
     async def post(
         self,
@@ -292,7 +317,17 @@ class OmniClient:
         **kwargs,
     ) -> FetchResult:
         """POST 请求（fetch 的快捷方式）"""
-        return await self.fetch(url, method="POST", mode=mode, headers=headers, proxy=proxy, timeout=timeout, data=data, json=json, **kwargs)
+        return await self.fetch(
+            url,
+            method="POST",
+            mode=mode,
+            headers=headers,
+            proxy=proxy,
+            timeout=timeout,
+            data=data,
+            json=json,
+            **kwargs,
+        )
 
     # ------------------------------------------------------------------
     # Session 管理（登录态爬取）
@@ -316,7 +351,9 @@ class OmniClient:
         """
         if self._session_mgr is None:
             raise RuntimeError("Session 管理器未启用，请设置 session_manager=True")
-        return await self._session_mgr.create_browser(name, mode=mode, desc=desc, proxy=proxy, **kwargs)
+        return await self._session_mgr.create_browser(
+            name, mode=mode, desc=desc, proxy=proxy, **kwargs
+        )
 
     async def open_session(self, browser_name: str, session_name: Optional[str] = None):
         """在浏览器中打开工作区 Session（需要 session_manager=True）"""
@@ -415,10 +452,12 @@ class OmniClient:
                 last_error = e
                 if attempt < self._max_retries:
                     # 指数退避 + 随机抖动（±30%）
-                    base_delay = 1.0 * (2 ** attempt)
+                    base_delay = 1.0 * (2**attempt)
                     jitter = base_delay * 0.3 * (_random.random() * 2 - 1)
                     delay = max(0.5, base_delay + jitter)
-                    logger.warning(f"重试 {attempt + 1}/{self._max_retries}: {e}, {delay:.1f}s 后重试")
+                    logger.warning(
+                        f"重试 {attempt + 1}/{self._max_retries}: {e}, {delay:.1f}s 后重试"
+                    )
                     await asyncio.sleep(delay)
                     self._tls.next()  # 轮换指纹
         raise last_error
@@ -446,15 +485,23 @@ class OmniClient:
                 # 403/429 才认为是 WAF 拦截
                 if result.blocked and result.status_code in (403, 429):
                     # 尝试验证码解决（仅浏览器模式）
-                    if self._captcha_solver and try_mode in (FetchMode.BROWSER, FetchMode.CAMOUFOX, FetchMode.STEALTH):
+                    if self._captcha_solver and try_mode in (
+                        FetchMode.BROWSER,
+                        FetchMode.CAMOUFOX,
+                        FetchMode.STEALTH,
+                    ):
                         # 架构限制：自动降级链中无法获取 page 对象，
                         # 验证码解决需要在 SessionManager 的 page 上使用
                         # solve_captcha(page)，此处仅记录拦截事件。
-                        logger.info(f"[{try_mode.value}] 被拦截 (HTTP {result.status_code})，"
-                                    "验证码解决需通过 SessionManager 的 solve_captcha(page) 完成")
+                        logger.info(
+                            f"[{try_mode.value}] 被拦截 (HTTP {result.status_code})，"
+                            "验证码解决需通过 SessionManager 的 solve_captcha(page) 完成"
+                        )
 
                     if try_mode != FetchMode.STEALTH:
-                        logger.warning(f"[{try_mode.value}] 被拦截 (HTTP {result.status_code})，降级...")
+                        logger.warning(
+                            f"[{try_mode.value}] 被拦截 (HTTP {result.status_code})，降级..."
+                        )
                         self._tls.next()
                         continue
                 return result
@@ -482,7 +529,9 @@ class OmniClient:
         Returns:
             成功的 FetchResult 列表
         """
-        results, _ = await self.batch_with_errors(urls, concurrency=concurrency, **kwargs)
+        results, _ = await self.batch_with_errors(
+            urls, concurrency=concurrency, **kwargs
+        )
         return results
 
     async def batch_with_errors(

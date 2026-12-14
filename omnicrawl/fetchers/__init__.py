@@ -7,6 +7,11 @@ from omnicrawl.fetchers.camoufox_fetcher import CamoufoxFetcher
 from omnicrawl.fetchers.stealth_fetcher import StealthFetcher
 
 __all__ = [
-    "FetchMode", "FetchResult", "BaseFetcher",
-    "HttpFetcher", "BrowserFetcher", "CamoufoxFetcher", "StealthFetcher",
+    "FetchMode",
+    "FetchResult",
+    "BaseFetcher",
+    "HttpFetcher",
+    "BrowserFetcher",
+    "CamoufoxFetcher",
+    "StealthFetcher",
 ]

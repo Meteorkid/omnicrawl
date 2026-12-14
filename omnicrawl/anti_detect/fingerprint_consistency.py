@@ -62,7 +62,11 @@ class BrowserIdentity:
         if self.user_agent:
             if self.browser_name == "chrome":
                 version = self.chrome_version
-                if version and version != "0" and f"Chrome/{version}." not in self.user_agent:
+                if (
+                    version
+                    and version != "0"
+                    and f"Chrome/{version}." not in self.user_agent
+                ):
                     errors.append(
                         f"UA 中未找到 Chrome/{version}，UA={self.user_agent[:80]}"
                     )
@@ -71,9 +75,7 @@ class BrowserIdentity:
                     errors.append(f"UA 中缺少 Firefox/ 标识，UA={self.user_agent[:80]}")
             elif self.browser_name == "safari":
                 if "Safari/" not in self.user_agent:
-                    errors.append(
-                        f"UA 缺少 Safari/ 标识，UA={self.user_agent[:80]}"
-                    )
+                    errors.append(f"UA 缺少 Safari/ 标识，UA={self.user_agent[:80]}")
                 if "Chrome/" in self.user_agent:
                     errors.append(
                         f"Safari UA 不应包含 Chrome/，UA={self.user_agent[:80]}"
@@ -162,29 +164,60 @@ class BrowserIdentity:
 # ---------------------------------------------------------------------------
 
 _FONT_MACOS = [
-    "Helvetica Neue", "Arial", "SF Pro Display", "SF Pro Text",
-    "Menlo", "Monaco", "Courier New", "Times New Roman",
-    "Georgia", "PingFang SC", "PingFang TC", "Hiragino Sans GB",
-    "Grantha MN", "Trebuchet MS",
+    "Helvetica Neue",
+    "Arial",
+    "SF Pro Display",
+    "SF Pro Text",
+    "Menlo",
+    "Monaco",
+    "Courier New",
+    "Times New Roman",
+    "Georgia",
+    "PingFang SC",
+    "PingFang TC",
+    "Hiragino Sans GB",
+    "Grantha MN",
+    "Trebuchet MS",
 ]
 
 _FONT_WINDOWS = [
-    "Segoe UI", "Arial", "Calibri", "Cambria", "Consolas",
-    "Courier New", "Georgia", "Tahoma", "Times New Roman",
-    "Trebuchet MS", "Verdana", "Microsoft YaHei", "SimSun",
+    "Segoe UI",
+    "Arial",
+    "Calibri",
+    "Cambria",
+    "Consolas",
+    "Courier New",
+    "Georgia",
+    "Tahoma",
+    "Times New Roman",
+    "Trebuchet MS",
+    "Verdana",
+    "Microsoft YaHei",
+    "SimSun",
 ]
 
 _FONT_LINUX = [
-    "DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono",
-    "Liberation Sans", "Liberation Serif", "Liberation Mono",
-    "Noto Sans", "Noto Serif", "Ubuntu", "Cantarell",
-    "Roboto", "Droid Sans Fallback",
+    "DejaVu Sans",
+    "DejaVu Serif",
+    "DejaVu Sans Mono",
+    "Liberation Sans",
+    "Liberation Serif",
+    "Liberation Mono",
+    "Noto Sans",
+    "Noto Serif",
+    "Ubuntu",
+    "Cantarell",
+    "Roboto",
+    "Droid Sans Fallback",
 ]
 
 _PLUGIN_CHROME = [
-    "Chrome PDF Viewer", "Chrome PDF Plugin",
-    "Chromium PDF Viewer", "Chromium PDF Plugin",
-    "Native Client", "Native Client Executable",
+    "Chrome PDF Viewer",
+    "Chrome PDF Plugin",
+    "Chromium PDF Viewer",
+    "Chromium PDF Plugin",
+    "Native Client",
+    "Native Client Executable",
     "PDF Viewer",
 ]
 
@@ -414,13 +447,17 @@ class FingerprintConsistency:
         if errors:
             logger.warning("注册身份 '%s' 存在不一致: %s", name, errors)
         self._identities[name] = identity
-        logger.info("注册身份: %s (os=%s, browser=%s)", name, identity.os, identity.browser_name)
+        logger.info(
+            "注册身份: %s (os=%s, browser=%s)", name, identity.os, identity.browser_name
+        )
 
     def validate_identity(self, identity: BrowserIdentity) -> list[str]:
         """显式验证一个身份的一致性"""
         return identity.validate()
 
-    def validate_page_fingerprint(self, identity: BrowserIdentity, page_fingerprint: dict) -> list[str]:
+    def validate_page_fingerprint(
+        self, identity: BrowserIdentity, page_fingerprint: dict
+    ) -> list[str]:
         """验证页面实际暴露的指纹是否与身份一致
 
         Args:
@@ -449,7 +486,10 @@ class FingerprintConsistency:
         actual_ua = page_fingerprint.get("navigator_user_agent")
         if actual_ua and actual_ua != identity.user_agent:
             # 允许 UA 有细微差异，只检查浏览器版本号
-            if identity.browser_name == "chrome" and f"Chrome/{identity.chrome_version}." not in actual_ua:
+            if (
+                identity.browser_name == "chrome"
+                and f"Chrome/{identity.chrome_version}." not in actual_ua
+            ):
                 errors.append(
                     f"UA 版本不匹配: 期望 Chrome/{identity.chrome_version}, UA={actual_ua[:80]}"
                 )
@@ -572,5 +612,7 @@ class FingerprintConsistency:
                 )
             logger.info(
                 "更新身份 '%s' 版本: %s → %s",
-                name, old_version, version,
+                name,
+                old_version,
+                version,
             )

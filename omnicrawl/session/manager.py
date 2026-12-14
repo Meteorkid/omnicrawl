@@ -22,28 +22,30 @@ __all__ = ["BrowserHandle", "Session", "SessionManager"]
 @dataclass
 class BrowserHandle:
     """浏览器句柄 — 代表一个持久的浏览器身份"""
-    id: str                          # 唯一 ID
-    name: str                        # 人类可读名称
-    mode: FetchMode                  # 抓取模式
-    desc: str = ""                   # 语义描述（用于任务匹配）
-    proxy: Optional[str] = None      # 绑定的代理
+
+    id: str  # 唯一 ID
+    name: str  # 人类可读名称
+    mode: FetchMode  # 抓取模式
+    desc: str = ""  # 语义描述（用于任务匹配）
+    proxy: Optional[str] = None  # 绑定的代理
     created_at: float = field(default_factory=time.time)
     last_used: float = field(default_factory=time.time)
     _browser: object = field(default=None, repr=False)  # 底层浏览器实例
-    _sessions: dict = field(default_factory=dict)        # {session_name: Session}
-    _cookies: dict = field(default_factory=dict)         # 持久化 cookie
+    _sessions: dict = field(default_factory=dict)  # {session_name: Session}
+    _cookies: dict = field(default_factory=dict)  # 持久化 cookie
 
 
 @dataclass
 class Session:
     """工作区 Session — 一个浏览器内的独立工作单元"""
+
     name: str
     browser_id: str
     created_at: float = field(default_factory=time.time)
     last_used: float = field(default_factory=time.time)
-    _request_count: int = 0             # 已发请求计数
-    _max_requests: int = 100            # 最大请求数（超过则轮换）
-    _max_age: float = 1800.0            # 最长存活时间（秒，默认 30 分钟）
+    _request_count: int = 0  # 已发请求计数
+    _max_requests: int = 100  # 最大请求数（超过则轮换）
+    _max_age: float = 1800.0  # 最长存活时间（秒，默认 30 分钟）
     _page: object = field(default=None, repr=False)
     _cookies: dict = field(default_factory=dict)
 
@@ -148,7 +150,9 @@ class SessionManager:
             if session_name is None:
                 session_name = f"{browser_name}_{uuid.uuid4().hex[:8]}"
             elif session_name in browser._sessions:
-                logger.warning(f"Session '{session_name}' 已存在于浏览器 '{browser_name}'，返回已有实例")
+                logger.warning(
+                    f"Session '{session_name}' 已存在于浏览器 '{browser_name}'，返回已有实例"
+                )
                 return browser._sessions[session_name]
 
             session = Session(
@@ -172,7 +176,9 @@ class SessionManager:
                     # 将 session 的 cookie 保存到浏览器
                     if session._cookies:
                         browser._cookies.update(session._cookies)
-                        logger.debug(f"Session '{session_name}' 的 {len(session._cookies)} 个 cookie 已保存到浏览器 '{browser.name}'")
+                        logger.debug(
+                            f"Session '{session_name}' 的 {len(session._cookies)} 个 cookie 已保存到浏览器 '{browser.name}'"
+                        )
 
                     page_to_close = session._page
                     logger.info(f"关闭 Session: {session_name}")
@@ -236,7 +242,8 @@ class SessionManager:
 
             logger.info(
                 "♻️ Session 已轮换: %s @ %s (请求数=%d, 存活=%.0fs)",
-                session_name, browser_name,
+                session_name,
+                browser_name,
                 old_session._request_count,
                 time.time() - old_session.created_at,
             )
@@ -304,7 +311,9 @@ class SessionManager:
                 best_match = browser
 
         if best_match:
-            logger.debug(f"按 '{task_desc}' 匹配到浏览器 '{best_match.name}' (score={best_score})")
+            logger.debug(
+                f"按 '{task_desc}' 匹配到浏览器 '{best_match.name}' (score={best_score})"
+            )
         else:
             logger.debug(f"按 '{task_desc}' 未匹配到任何浏览器")
         return best_match
@@ -356,26 +365,33 @@ class SessionManager:
 
             if browser.mode == FetchMode.BROWSER:
                 from omnicrawl.fetchers.browser_fetcher import BrowserFetcher
+
                 fetcher = BrowserFetcher()
                 await fetcher._ensure_browser()
                 browser._browser = fetcher
 
             elif browser.mode == FetchMode.CAMOUFOX:
                 from omnicrawl.fetchers.camoufox_fetcher import CamoufoxFetcher
+
                 fetcher = CamoufoxFetcher(proxy=browser.proxy)
                 await fetcher._ensure_browser()
                 browser._browser = fetcher
 
             elif browser.mode == FetchMode.STEALTH:
                 from omnicrawl.fetchers.stealth_fetcher import StealthFetcher
+
                 fetcher = StealthFetcher()
                 browser._browser = fetcher
 
             elif browser.mode == FetchMode.HTTP:
-                logger.info(f"浏览器 '{browser.name}' 使用 HTTP 模式，跳过浏览器实例创建")
+                logger.info(
+                    f"浏览器 '{browser.name}' 使用 HTTP 模式，跳过浏览器实例创建"
+                )
 
             else:
-                logger.warning(f"浏览器 '{browser.name}' 使用未知模式 {browser.mode.value}，跳过实例创建")
+                logger.warning(
+                    f"浏览器 '{browser.name}' 使用未知模式 {browser.mode.value}，跳过实例创建"
+                )
 
     async def _reap_expired_sessions(self):
         """回收过期 session（调用方需持有 self._lock）"""
@@ -384,7 +400,8 @@ class SessionManager:
 
         for browser in self._browsers.values():
             expired = [
-                name for name, s in browser._sessions.items()
+                name
+                for name, s in browser._sessions.items()
                 if now - s.last_used > self.SESSION_TTL
             ]
             for session_name in expired:

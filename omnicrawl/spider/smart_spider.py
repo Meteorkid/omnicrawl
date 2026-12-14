@@ -27,14 +27,15 @@ __all__ = ["ApiEndpoint", "DiscoveryResult", "NetworkCapture", "SmartSpider"]
 @dataclass
 class ApiEndpoint:
     """发现的 API 端点"""
+
     url: str
     method: str = "GET"
     params: dict = field(default_factory=dict)
     headers: dict = field(default_factory=dict)
     body: Optional[str] = None
-    response_type: str = "json"   # json, html, text
-    frequency: int = 1            # 被观察到的次数
-    source_action: str = ""       # 触发该 API 的用户操作（如"点击翻页"）
+    response_type: str = "json"  # json, html, text
+    frequency: int = 1  # 被观察到的次数
+    source_action: str = ""  # 触发该 API 的用户操作（如"点击翻页"）
 
     @property
     def stability_score(self) -> float:
@@ -48,8 +49,9 @@ class ApiEndpoint:
 @dataclass
 class DiscoveryResult:
     """API 发现结果"""
+
     endpoints: list[ApiEndpoint] = field(default_factory=list)
-    dom_fallback: bool = False    # 是否降级到 DOM 提取
+    dom_fallback: bool = False  # 是否降级到 DOM 提取
     page_url: str = ""
 
     @property
@@ -95,8 +97,12 @@ class NetworkCapture:
         ]
         # 排除的静态资源类型
         self._static_types = {
-            "image", "stylesheet", "font", "media",
-            "manifest", "other",
+            "image",
+            "stylesheet",
+            "font",
+            "media",
+            "manifest",
+            "other",
         }
 
     async def start_capture(self, page) -> None:
@@ -105,6 +111,7 @@ class NetworkCapture:
         Args:
             page: Playwright async page 对象
         """
+
         async def on_request(request):
             try:
                 entry = {
@@ -137,7 +144,9 @@ class NetworkCapture:
                         if len(body) < 1024 * 100:  # < 100KB
                             entry["body"] = body
                         else:
-                            logger.debug("响应体过大 (%d bytes)，跳过存储: %s", len(body), url)
+                            logger.debug(
+                                "响应体过大 (%d bytes)，跳过存储: %s", len(body), url
+                            )
                     except Exception:
                         pass
                 self._responses[url] = entry
@@ -160,8 +169,7 @@ class NetworkCapture:
             仅包含 XHR 和 fetch 类型请求的列表
         """
         return [
-            req for req in self._requests
-            if req["resource_type"] in ("xhr", "fetch")
+            req for req in self._requests if req["resource_type"] in ("xhr", "fetch")
         ]
 
     def identify_apis(self) -> list[ApiEndpoint]:
@@ -218,7 +226,9 @@ class NetworkCapture:
                 return True
 
         # 排除明显的静态资源 URL
-        if re.search(r"\.(css|js|png|jpg|gif|svg|ico|woff|ttf|mp4|mp3)(\?|$)", url, re.IGNORECASE):
+        if re.search(
+            r"\.(css|js|png|jpg|gif|svg|ico|woff|ttf|mp4|mp3)(\?|$)", url, re.IGNORECASE
+        ):
             return False
 
         return False
@@ -231,10 +241,7 @@ class NetworkCapture:
         parsed = urlparse(url)
         params = parse_qs(parsed.query, keep_blank_values=True)
         # 将 list 值展开为单值（如果只有一个元素）
-        flat_params = {
-            k: v[0] if len(v) == 1 else v
-            for k, v in params.items()
-        }
+        flat_params = {k: v[0] if len(v) == 1 else v for k, v in params.items()}
 
         content_type = resp_info.get("content_type", "")
         if "json" in content_type:
@@ -246,7 +253,8 @@ class NetworkCapture:
 
         # 过滤掉敏感 header（cookie、authorization 等）
         safe_headers = {
-            k: v for k, v in request_data.get("headers", {}).items()
+            k: v
+            for k, v in request_data.get("headers", {}).items()
             if k.lower() not in ("cookie", "authorization", "x-csrf-token")
         }
 
@@ -298,7 +306,7 @@ class SmartSpider(Spider):
     # API 发现配置
     discovery_enabled: bool = True
     discovery_actions: list[dict] = field(default_factory=list)
-    page_timeout: float = 30.0      # 页面加载超时（秒），用于 goto 等导航操作
+    page_timeout: float = 30.0  # 页面加载超时（秒），用于 goto 等导航操作
     api_request_timeout: float = 10.0  # API 请求超时（秒），用于直接调用 API
     max_capture_time: float = 15.0  # 最大捕获时间（秒）
 
@@ -330,7 +338,11 @@ class SmartSpider(Spider):
 
         try:
             await self._network_capture.start_capture(page)
-            await page.goto(url, wait_until="domcontentloaded", timeout=int(self.page_timeout * 1000))
+            await page.goto(
+                url,
+                wait_until="domcontentloaded",
+                timeout=int(self.page_timeout * 1000),
+            )
 
             # 执行发现操作
             for action in self.discovery_actions:
@@ -393,7 +405,9 @@ class SmartSpider(Spider):
                 script = action["script"]
                 # 安全校验：只允许白名单内的 JS 模式
                 if not self._is_safe_script(script):
-                    logger.warning(f"[{self.name}] 拒绝不安全的 evaluate 脚本: {script[:80]}...")
+                    logger.warning(
+                        f"[{self.name}] 拒绝不安全的 evaluate 脚本: {script[:80]}..."
+                    )
                     return
                 await page.evaluate(script)
 
@@ -565,19 +579,14 @@ class SmartSpider(Spider):
                     self.stats.requests += 1
 
             if items:
-                logger.info(
-                    f"[{self.name}] 通过 API 获取 {len(items)} 条数据 "
-                    f"({url})"
-                )
+                logger.info(f"[{self.name}] 通过 API 获取 {len(items)} 条数据 ({url})")
                 return items
 
         # 没有发现 API 或 API 调用失败，降级到 DOM
         logger.info(f"[{self.name}] 未发现 API，降级到 DOM 解析: {url}")
         return await self._dom_fallback(url, client)
 
-    async def _browser_discover(
-        self, client, url: str
-    ) -> Optional[DiscoveryResult]:
+    async def _browser_discover(self, client, url: str) -> Optional[DiscoveryResult]:
         """通过浏览器进行 API 发现
 
         尝试获取一个 Playwright page 对象来捕获网络请求。
@@ -606,14 +615,10 @@ class SmartSpider(Spider):
             finally:
                 await context.close()
         except ImportError:
-            logger.warning(
-                f"[{self.name}] Playwright 未安装，跳过 API 发现"
-            )
+            logger.warning(f"[{self.name}] Playwright 未安装，跳过 API 发现")
             return None
         except Exception as e:
-            logger.warning(
-                f"[{self.name}] 浏览器 API 发现失败: {e}"
-            )
+            logger.warning(f"[{self.name}] 浏览器 API 发现失败: {e}")
             return None
 
     async def _dom_fallback(self, url: str, client=None) -> list[SpiderItem]:

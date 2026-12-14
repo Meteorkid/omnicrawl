@@ -7,15 +7,34 @@ from typing import Optional
 
 # 需要移除的标签（导航、广告、脚本等）
 REMOVE_TAGS = [
-    "script", "style", "nav", "footer", "header", "aside",
-    "noscript", "iframe", "svg", "canvas",
+    "script",
+    "style",
+    "nav",
+    "footer",
+    "header",
+    "aside",
+    "noscript",
+    "iframe",
+    "svg",
+    "canvas",
 ]
 
 # 需要移除的 class/id 关键词
 REMOVE_PATTERNS = [
-    "sidebar", "advertisement", "ad-", "cookie", "popup",
-    "modal", "banner", "social", "share", "comment",
-    "related", "recommend", "breadcrumb", "pagination",
+    "sidebar",
+    "advertisement",
+    "ad-",
+    "cookie",
+    "popup",
+    "modal",
+    "banner",
+    "social",
+    "share",
+    "comment",
+    "related",
+    "recommend",
+    "breadcrumb",
+    "pagination",
 ]
 
 
@@ -194,9 +213,7 @@ class MarkdownConverter:
         truncated += f"\n\n[truncated at {max_tokens} tokens]"
         return truncated, True
 
-    def segment(
-        self, markdown: str, segment_size: Optional[int] = None
-    ) -> list[str]:
+    def segment(self, markdown: str, segment_size: Optional[int] = None) -> list[str]:
         """将 Markdown 按段落边界分段
 
         每段尽量接近 segment_size token 但不超过。
@@ -278,7 +295,9 @@ class MarkdownConverter:
             segments = self.segment(raw_md)
 
         # 压缩比：清理后 / 原始（越小越好）
-        compression_ratio = cleaned_tokens / original_tokens if original_tokens > 0 else 0.0
+        compression_ratio = (
+            cleaned_tokens / original_tokens if original_tokens > 0 else 0.0
+        )
 
         return {
             "markdown": raw_md,
@@ -300,11 +319,16 @@ class MarkdownConverter:
         """
         try:
             import tiktoken
+
             enc = tiktoken.encoding_for_model(model)
             return len(enc.encode(text))
         except (ImportError, Exception):
             # 改进估算：分别计算 CJK、英文、其他字符
             cn_chars = len(re.findall(r"[一-鿿㐀-䶿]", text))
             en_words = len(re.findall(r"[a-zA-Z]+", text))
-            other_chars = len(text) - cn_chars - sum(len(w) for w in re.findall(r"[a-zA-Z]+", text))
+            other_chars = (
+                len(text)
+                - cn_chars
+                - sum(len(w) for w in re.findall(r"[a-zA-Z]+", text))
+            )
             return int(cn_chars * 1.5 + en_words * 1.3 + other_chars * 0.3)

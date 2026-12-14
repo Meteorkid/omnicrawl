@@ -62,6 +62,7 @@ class HttpFetcher(BaseFetcher):
 
         if self._session is None:
             from curl_cffi.requests import AsyncSession
+
             self._session = AsyncSession(impersonate=current_fp)
             self._session_fingerprint = current_fp
 
@@ -80,15 +81,17 @@ class HttpFetcher(BaseFetcher):
 
         request_headers = {}
         if self._stealthy_headers:
-            request_headers.update({
-                "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "accept-encoding": "gzip, deflate, br",
-                "sec-fetch-dest": "document",
-                "sec-fetch-mode": "navigate",
-                "sec-fetch-site": "none",
-                "sec-fetch-user": "?1",
-                "upgrade-insecure-requests": "1",
-            })
+            request_headers.update(
+                {
+                    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "accept-encoding": "gzip, deflate, br",
+                    "sec-fetch-dest": "document",
+                    "sec-fetch-mode": "navigate",
+                    "sec-fetch-site": "none",
+                    "sec-fetch-user": "?1",
+                    "upgrade-insecure-requests": "1",
+                }
+            )
         if headers:
             request_headers.update(headers)
 

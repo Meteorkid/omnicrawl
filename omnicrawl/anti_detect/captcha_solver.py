@@ -13,41 +13,50 @@ from omnicrawl.utils.logger import get_logger
 
 logger = get_logger("captcha_solver")
 
-__all__ = ["CaptchaType", "CaptchaChallenge", "CaptchaResult", "CaptchaDetector", "CaptchaSolver"]
+__all__ = [
+    "CaptchaType",
+    "CaptchaChallenge",
+    "CaptchaResult",
+    "CaptchaDetector",
+    "CaptchaSolver",
+]
 
 
 class CaptchaType(Enum):
     """验证码类型"""
+
     CLOUDFLARE_TURNSTILE = "cloudflare_turnstile"
     RECAPTCHA_V2 = "recaptcha_v2"
     RECAPTCHA_V3 = "recaptcha_v3"
     HCAPTCHA = "hcaptcha"
-    IMAGE_SELECT = "image_select"      # 点选图片
-    IMAGE_TEXT = "image_text"          # 图片文字识别
-    SLIDE = "slide"                    # 滑块验证
-    CLICK_WORD = "click_word"          # 点选文字
-    GEETEST = "geetest"               # 极验
+    IMAGE_SELECT = "image_select"  # 点选图片
+    IMAGE_TEXT = "image_text"  # 图片文字识别
+    SLIDE = "slide"  # 滑块验证
+    CLICK_WORD = "click_word"  # 点选文字
+    GEETEST = "geetest"  # 极验
     UNKNOWN = "unknown"
 
 
 @dataclass
 class CaptchaChallenge:
     """检测到的验证码"""
+
     captcha_type: CaptchaType
-    image_data: Optional[bytes] = None   # 验证码图片数据（只发图片，不发 cookie）
-    image_url: Optional[str] = None      # 验证码图片 URL
-    site_key: Optional[str] = None       # reCAPTCHA/hCaptcha 的 site_key
-    page_url: str = ""                   # 页面 URL（用于 context）
+    image_data: Optional[bytes] = None  # 验证码图片数据（只发图片，不发 cookie）
+    image_url: Optional[str] = None  # 验证码图片 URL
+    site_key: Optional[str] = None  # reCAPTCHA/hCaptcha 的 site_key
+    page_url: str = ""  # 页面 URL（用于 context）
     extra: dict = field(default_factory=dict)
 
 
 @dataclass
 class CaptchaResult:
     """验证码解决结果"""
+
     solved: bool
-    solution: Optional[str] = None       # 解决方案（文字/token 等）
+    solution: Optional[str] = None  # 解决方案（文字/token 等）
     captcha_type: CaptchaType = CaptchaType.UNKNOWN
-    method: str = ""                     # 使用的解决方法
+    method: str = ""  # 使用的解决方法
     error: Optional[str] = None
 
 
@@ -101,7 +110,9 @@ class CaptchaDetector:
                 try:
                     element = await page.query_selector(selector)
                     if element:
-                        logger.info(f"检测到验证码: {captcha_type.value} (选择器: {selector})")
+                        logger.info(
+                            f"检测到验证码: {captcha_type.value} (选择器: {selector})"
+                        )
                         challenge = CaptchaChallenge(
                             captcha_type=captcha_type,
                             page_url=page.url,
@@ -115,7 +126,9 @@ class CaptchaDetector:
                     continue
         return None
 
-    async def detect_from_html(self, html: str, url: str = "") -> Optional[CaptchaChallenge]:
+    async def detect_from_html(
+        self, html: str, url: str = ""
+    ) -> Optional[CaptchaChallenge]:
         """从 HTML 字符串中检测验证码（不需要浏览器）"""
         for captcha_type, patterns in self._html_patterns().items():
             for pattern in patterns:
@@ -133,9 +146,7 @@ class CaptchaDetector:
                         challenge.site_key = site_key_match.group(1)
                     # 提取 Turnstile 的 site_key
                     if captcha_type == CaptchaType.CLOUDFLARE_TURNSTILE:
-                        site_key_match = re.search(
-                            r'sitekey=["\']([^"\']+)["\']', html
-                        )
+                        site_key_match = re.search(r'sitekey=["\']([^"\']+)["\']', html)
                         if site_key_match:
                             challenge.site_key = site_key_match.group(1)
                     return challenge
@@ -170,7 +181,9 @@ class CaptchaDetector:
             ],
         }
 
-    async def _extract_site_key(self, page, captcha_type: CaptchaType, challenge: CaptchaChallenge) -> None:
+    async def _extract_site_key(
+        self, page, captcha_type: CaptchaType, challenge: CaptchaChallenge
+    ) -> None:
         """从页面中提取 site_key"""
         if captcha_type == CaptchaType.RECAPTCHA_V2:
             challenge.site_key = await page.evaluate("""() => {
@@ -324,7 +337,10 @@ class CloudSolver(CaptchaSolverBase):
         # 根据验证码类型选择不同的解决策略
         if challenge.captcha_type == CaptchaType.CLOUDFLARE_TURNSTILE:
             return await self._solve_turnstile(challenge)
-        elif challenge.captcha_type in (CaptchaType.RECAPTCHA_V2, CaptchaType.RECAPTCHA_V3):
+        elif challenge.captcha_type in (
+            CaptchaType.RECAPTCHA_V2,
+            CaptchaType.RECAPTCHA_V3,
+        ):
             return await self._solve_recaptcha(challenge)
         elif challenge.captcha_type == CaptchaType.HCAPTCHA:
             return await self._solve_hcaptcha(challenge)
@@ -363,7 +379,11 @@ class CloudSolver(CaptchaSolverBase):
                 method="cloud",
                 error="缺少 reCAPTCHA site_key",
             )
-        method = "recaptcha_v2" if challenge.captcha_type == CaptchaType.RECAPTCHA_V2 else "recaptcha_v3"
+        method = (
+            "recaptcha_v2"
+            if challenge.captcha_type == CaptchaType.RECAPTCHA_V2
+            else "recaptcha_v3"
+        )
         return await self._solve_2captcha(
             sitekey=challenge.site_key,
             url=challenge.page_url,
@@ -424,7 +444,9 @@ class CloudSolver(CaptchaSolverBase):
         try:
             async with aiohttp.ClientSession() as session:
                 # 提交
-                async with session.post(submit_url, data=payload, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                async with session.post(
+                    submit_url, data=payload, timeout=aiohttp.ClientTimeout(total=10)
+                ) as resp:
                     data = await resp.json()
                     if data.get("status") != 1:
                         return CaptchaResult(
@@ -445,7 +467,11 @@ class CloudSolver(CaptchaSolverBase):
                         "id": task_id,
                         "json": 1,
                     }
-                    async with session.get(result_url, params=params, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                    async with session.get(
+                        result_url,
+                        params=params,
+                        timeout=aiohttp.ClientTimeout(total=10),
+                    ) as resp:
                         data = await resp.json()
                         if data.get("status") == 1:
                             token = data["request"]
@@ -485,7 +511,9 @@ class CloudSolver(CaptchaSolverBase):
                 error=f"请求异常: {e}",
             )
 
-    async def _solve_image(self, image_data: bytes, captcha_type: CaptchaType) -> CaptchaResult:
+    async def _solve_image(
+        self, image_data: bytes, captcha_type: CaptchaType
+    ) -> CaptchaResult:
         """发送图片验证码到云端（只发图片，不发 cookie/URL）"""
         import aiohttp
 
@@ -510,7 +538,9 @@ class CloudSolver(CaptchaSolverBase):
                     "json": 1,
                 }
                 async with session.post(
-                    f"{api_url}/in.php", data=payload, timeout=aiohttp.ClientTimeout(total=10)
+                    f"{api_url}/in.php",
+                    data=payload,
+                    timeout=aiohttp.ClientTimeout(total=10),
                 ) as resp:
                     data = await resp.json()
                     if data.get("status") != 1:
@@ -532,7 +562,9 @@ class CloudSolver(CaptchaSolverBase):
                         "json": 1,
                     }
                     async with session.get(
-                        f"{api_url}/res.php", params=params, timeout=aiohttp.ClientTimeout(total=10)
+                        f"{api_url}/res.php",
+                        params=params,
+                        timeout=aiohttp.ClientTimeout(total=10),
                     ) as resp:
                         data = await resp.json()
                         if data.get("status") == 1:
@@ -599,7 +631,9 @@ class CaptchaSolver:
     ):
         self.detector = CaptchaDetector()
         self._local_solver = LocalSolver() if enable_local else None
-        self._cloud_solver = CloudSolver(cloud_api_key, cloud_api_url) if enable_cloud else None
+        self._cloud_solver = (
+            CloudSolver(cloud_api_key, cloud_api_url) if enable_cloud else None
+        )
 
     async def solve_on_page(self, page) -> CaptchaResult:
         """在页面上检测并解决验证码
@@ -652,7 +686,9 @@ class CaptchaSolver:
             error="自动解决失败，建议降级到人工",
         )
 
-    async def inject_solution(self, page, challenge: CaptchaChallenge, result: CaptchaResult) -> bool:
+    async def inject_solution(
+        self, page, challenge: CaptchaChallenge, result: CaptchaResult
+    ) -> bool:
         """将解决方案注入到页面中
 
         根据验证码类型选择不同的注入方式：
@@ -678,14 +714,18 @@ class CaptchaSolver:
                 logger.info("滑块验证码需要模拟拖拽，建议使用 --headed 模式人工操作")
                 return False
             else:
-                logger.warning(f"未知验证码类型 {challenge.captcha_type.value}，无法自动注入")
+                logger.warning(
+                    f"未知验证码类型 {challenge.captcha_type.value}，无法自动注入"
+                )
                 return False
         except Exception as e:
             logger.error(f"注入解决方案失败: {e}")
             return False
 
     @staticmethod
-    async def _inject_token(page, challenge: CaptchaChallenge, token: Optional[str]) -> bool:
+    async def _inject_token(
+        page, challenge: CaptchaChallenge, token: Optional[str]
+    ) -> bool:
         """向隐藏的 textarea 注入 token"""
         if not token:
             return False
@@ -700,7 +740,8 @@ class CaptchaSolver:
         if not selector:
             return False
 
-        injected = await page.evaluate("""(args) => {
+        injected = await page.evaluate(
+            """(args) => {
             const [selector, token] = args;
             const textarea = document.querySelector(selector);
             if (!textarea) return false;
@@ -717,7 +758,9 @@ class CaptchaSolver:
                 try { window.turnstile.execute(); } catch(e) {}
             }
             return true;
-        }""", [selector, token])
+        }""",
+            [selector, token],
+        )
         return injected
 
     @staticmethod

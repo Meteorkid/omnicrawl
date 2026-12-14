@@ -25,8 +25,14 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "ProxyStats": ("omnicrawl.proxy.scorer", "ProxyStats"),
     # Fingerprint
     "TLSFingerprint": ("omnicrawl.fingerprint.tls", "TLSFingerprint"),
-    "FingerprintConsistency": ("omnicrawl.anti_detect.fingerprint_consistency", "FingerprintConsistency"),
-    "BrowserIdentity": ("omnicrawl.anti_detect.fingerprint_consistency", "BrowserIdentity"),
+    "FingerprintConsistency": (
+        "omnicrawl.anti_detect.fingerprint_consistency",
+        "FingerprintConsistency",
+    ),
+    "BrowserIdentity": (
+        "omnicrawl.anti_detect.fingerprint_consistency",
+        "BrowserIdentity",
+    ),
     # Anti-detect
     "WAFBypass": ("omnicrawl.anti_detect.waf_bypass", "WAFBypass"),
     "RateLimiter": ("omnicrawl.anti_detect.rate_limiter", "RateLimiter"),
@@ -40,7 +46,10 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     # Parser
     "HTMLParser": ("omnicrawl.parser.html_parser", "HTMLParser"),
     "MarkdownConverter": ("omnicrawl.parser.markdown", "MarkdownConverter"),
-    "InteractiveStateExtractor": ("omnicrawl.parser.interactive_state", "InteractiveStateExtractor"),
+    "InteractiveStateExtractor": (
+        "omnicrawl.parser.interactive_state",
+        "InteractiveStateExtractor",
+    ),
     "PageState": ("omnicrawl.parser.interactive_state", "PageState"),
     "InteractiveElement": ("omnicrawl.parser.interactive_state", "InteractiveElement"),
     # Spider
@@ -77,6 +86,7 @@ def __getattr__(name: str):
     if name in _LAZY_IMPORTS:
         module_path, attr_name = _LAZY_IMPORTS[name]
         import importlib
+
         module = importlib.import_module(module_path)
         return getattr(module, attr_name)
     raise AttributeError(f"module 'omnicrawl' has no attribute {name!r}")

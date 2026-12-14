@@ -54,15 +54,23 @@ class StealthFetcher(BaseFetcher):
         async with self._init_lock:
             if self._fetcher is None:
                 from scrapling.fetchers import StealthyFetcher
+
                 self._fetcher = StealthyFetcher
 
             # 指纹一致性：如果没有指定身份，自动选一个
             if self._identity is None:
                 try:
-                    from omnicrawl.anti_detect.fingerprint_consistency import FingerprintConsistency
+                    from omnicrawl.anti_detect.fingerprint_consistency import (
+                        FingerprintConsistency,
+                    )
+
                     fc = FingerprintConsistency()
                     self._identity = fc.random_identity()
-                    logger.info("自动选择指纹身份: %s (%s)", self._identity.os, self._identity.browser_name)
+                    logger.info(
+                        "自动选择指纹身份: %s (%s)",
+                        self._identity.os,
+                        self._identity.browser_name,
+                    )
                 except Exception as e:
                     logger.debug("指纹一致性模块不可用，跳过: %s", e)
 
@@ -110,7 +118,11 @@ class StealthFetcher(BaseFetcher):
             html = (
                 (response.text if response.text else None)
                 or getattr(response, "html_content", None)
-                or (response.body.decode("utf-8", errors="replace") if isinstance(response.body, bytes) else str(response.body))
+                or (
+                    response.body.decode("utf-8", errors="replace")
+                    if isinstance(response.body, bytes)
+                    else str(response.body)
+                )
                 or ""
             )
             resp_headers = dict(getattr(response, "headers", {}))

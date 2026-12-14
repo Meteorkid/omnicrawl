@@ -81,7 +81,6 @@ class HTMLParser:
 
     def meta(self, name: str) -> str:
         """获取 meta 标签内容"""
-        return (
-            self.css_first(f'meta[name="{name}"]::attr(content)')
-            or self.css_first(f'meta[property="{name}"]::attr(content)')
+        return self.css_first(f'meta[name="{name}"]::attr(content)') or self.css_first(
+            f'meta[property="{name}"]::attr(content)'
         )
