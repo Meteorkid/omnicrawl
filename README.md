@@ -23,6 +23,7 @@
 - [测试](#测试)
 - [项目结构](#项目结构)
 - [依赖说明](#依赖说明)
+- [官方构建授权](#官方构建授权7-天试用--激活码)
 - [License](#license)
 
 ---
@@ -675,6 +676,38 @@ OMNICRAWL_LOG_LEVEL=DEBUG python your_script.py
 5. 创建 Pull Request
 
 ---
+
+---
+
+## 官方构建授权（7 天试用 + 激活码）
+
+OmniCrawl 源码按 **Apache License 2.0** 开放：**自行从源码安装/编译不受任何激活限制**，也不需要激活码，Apache-2.0 授予的使用、修改与再分发权利不变。
+
+收费的是**官方构建**的授权、更新与支持服务（建议价 ¥9.9 买断，**待确认**，最终价格以官网 https://www.imagentx.top/zh/products/omnicrawl 为准，客户端不写死价格）：
+
+- 官方构建首次抓取自动开始 **7 天试用**；
+- 试用/授权到期后锁定抓取功能（`fetch` / `batch` / `OmniClient` 抓取），**不删除本地数据与配置**，`convert` / `config` / `version` / `license` 命令始终可用；
+- 激活码**最多绑定 3 台设备**，可解绑换机；lease 到期后有 **3 天离线宽限**，联网时自动刷新。
+
+```bash
+omnicrawl license status            # 查看试用/激活状态
+omnicrawl license trial             # 开始 7 天试用
+omnicrawl license activate <激活码>  # 激活本机
+omnicrawl license refresh           # 联网刷新授权
+omnicrawl license deactivate        # 解绑本机，释放名额
+```
+
+授权 API 默认 `https://www.imagentx.top/api/software-licenses`（`productId=omnicrawl`），可用环境变量 `OMNICRAWL_LICENSE_API_BASE` 覆盖；状态文件可用 `OMNICRAWL_LICENSE_STATE_FILE` 指定。激活码不落盘，只保存服务端返回的设备令牌。
+
+官方打包时生成标记模块启用门控（该文件已 gitignore，不进仓库）：
+
+```bash
+printf 'OFFICIAL_BUILD = True\n' > omnicrawl/_official_build.py
+python -m build   # 官方构建
+rm omnicrawl/_official_build.py
+```
+
+源码用户也可显式 `OMNICRAWL_OFFICIAL_BUILD=0` 关闭门控。
 
 ## License
 

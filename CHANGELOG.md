@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **官方构建授权** — 7 天试用 + 激活码（最多 3 台、可解绑、3 天离线宽限），新增 `omnicrawl license status|trial|activate|refresh|deactivate` 命令与 `LicenseManager`；到期锁定抓取但保留数据与激活入口。源码版（Apache-2.0）自行安装/编译不受激活限制，收费定位为官方构建授权与支持（建议价 ¥9.9 待确认）。
+
 ## [0.3.0] - 2026-06-08
 
 ### Added

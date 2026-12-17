@@ -67,6 +67,10 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "DedupPipeline": ("omnicrawl.spider.pipeline", "DedupPipeline"),
     "RedisDedupPipeline": ("omnicrawl.spider.pipeline", "RedisDedupPipeline"),
     "JsonFilePipeline": ("omnicrawl.spider.pipeline", "JsonFilePipeline"),
+    # Licensing（官方构建 7 天试用/激活码；源码版不受限）
+    "LicenseManager": ("omnicrawl.licensing", "LicenseManager"),
+    "LicenseError": ("omnicrawl.licensing", "LicenseError"),
+    "LicenseStatus": ("omnicrawl.licensing", "LicenseStatus"),
     # Storage
     "StateStore": ("omnicrawl.storage", "StateStore"),
     "MemoryStore": ("omnicrawl.storage", "MemoryStore"),

@@ -94,7 +94,13 @@ class OmniClient:
         session_manager: Optional[object] = None,  # SessionManager 实例或 True 自动创建
         captcha_api_key: Optional[str] = None,  # 验证码云端 API key
         query_cache_ttl: float = 0,  # 查询缓存 TTL（秒），0=不启用
+        license_manager: Optional[object] = None,  # LicenseManager 实例（测试/注入）
+        enforce_license: Optional[bool] = None,  # None=仅官方构建启用门控
     ):
+        # 授权门控：源码版（Apache-2.0）默认不受限；官方构建首次抓取
+        # 自动开始 7 天试用，到期锁定抓取但保留数据与激活入口。
+        self._license_manager = license_manager
+        self._enforce_license = enforce_license
         self._mode = mode
         self._max_retries = max_retries
         self._auto_fallback = auto_fallback
@@ -163,6 +169,23 @@ class OmniClient:
         except Exception as e:
             logger.warning("指纹一致性模块不可用，跳过身份预选: %s", e)
 
+    async def _ensure_license(self):
+        if self._enforce_license is False:
+            return
+        if self._license_manager is None:
+            if self._enforce_license is not True:
+                from omnicrawl.licensing import is_official_build
+
+                if not is_official_build():
+                    return
+            from omnicrawl.licensing import LicenseManager
+
+            self._license_manager = LicenseManager(
+                official=True if self._enforce_license else None
+            )
+        # ensure_access 可能联网（试用/刷新），放线程里避免阻塞事件循环
+        await asyncio.to_thread(self._license_manager.ensure_access)
+
     def _get_fetcher(self, mode: FetchMode):
         """获取或创建抓取器"""
         if mode not in self._fetchers:
@@ -207,6 +230,7 @@ class OmniClient:
         Returns:
             FetchResult 包含 HTML、Markdown、状态等
         """
+        await self._ensure_license()
         target_mode = mode or self._mode
         if target_mode == FetchMode.AUTO and self._waf:
             # 有 WAF 配置时，使用推荐模式
