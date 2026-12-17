@@ -6,3 +6,7 @@ __pycache__/
 *.egg-info/
 dist/
 .planning/
+
+# 官方构建标记（打包时生成，不进仓库；源码版无此文件不受激活限制）
+omnicrawl/_official_build.py
+.tmp-pip/

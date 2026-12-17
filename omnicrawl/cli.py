@@ -7,6 +7,7 @@
     omnicrawl convert page.html --format markdown
     omnicrawl config show
     omnicrawl version
+    omnicrawl license status|trial|activate <激活码>|refresh|deactivate
 """
 
 from __future__ import annotations
@@ -33,6 +34,121 @@ FORMAT_OPTION = typer.Option(
     "-f",
     help="输出格式: json, markdown, text, html",
 )
+
+license_app = typer.Typer(
+    name="license",
+    help="官方构建授权：7 天试用、激活码（最多 3 台）、解绑。"
+    "源码版（Apache-2.0）自行安装不受激活限制。",
+    no_args_is_help=True,
+)
+app.add_typer(license_app, name="license")
+
+
+def _license_manager():
+    from omnicrawl.licensing import LicenseManager
+
+    return LicenseManager()
+
+
+def _ensure_license_or_exit():
+    """付费功能（抓取）门控：仅官方构建生效，源码版直接放行。
+
+    到期锁定只拦抓取，不删数据；convert/config/version/license 始终可用。
+    """
+    from omnicrawl.licensing import LicenseError
+
+    try:
+        _license_manager().ensure_access()
+    except LicenseError as exc:
+        typer.echo(f"🔒 {exc}", err=True)
+        raise typer.Exit(2) from exc
+
+
+def _print_license_status(status, as_json: bool = False):
+    if as_json:
+        typer.echo(json.dumps(status.to_dict(), ensure_ascii=False, indent=2))
+        return
+    icon = "✅" if status.allowed else "🔒"
+    typer.echo(f"{icon} {status.message}")
+    if status.expires_at is not None and status.days_remaining is not None:
+        typer.echo(
+            f"   到期时间: {status.expires_at.date().isoformat()}"
+            f"（剩余约 {max(status.days_remaining, 0):.1f} 天）"
+        )
+    typer.echo(f"   设备名额: 最多 {status.max_devices} 台，可解绑换机")
+
+
+@license_app.command("status")
+def license_status(
+    as_json: bool = typer.Option(False, "--json", help="以 JSON 输出"),
+):
+    """查看试用/激活状态（不联网）"""
+    _print_license_status(_license_manager().status(), as_json=as_json)
+
+
+@license_app.command("trial")
+def license_trial():
+    """开始 7 天试用（官方构建）"""
+    from omnicrawl.licensing import LicenseError
+
+    try:
+        status = _license_manager().start_trial()
+    except LicenseError as exc:
+        typer.echo(f"🔒 {exc}", err=True)
+        raise typer.Exit(2) from exc
+    _print_license_status(status)
+
+
+@license_app.command("activate")
+def license_activate(
+    code: Optional[str] = typer.Argument(None, help="激活码（最多绑定 3 台设备）"),
+):
+    """输入激活码激活本机"""
+    from omnicrawl.licensing import LicenseError
+
+    if not code:
+        code = typer.prompt("请输入激活码")
+    try:
+        status = _license_manager().activate(code)
+    except LicenseError as exc:
+        typer.echo(f"❌ {exc}", err=True)
+        raise typer.Exit(2) from exc
+    _print_license_status(status)
+
+
+@license_app.command("refresh")
+def license_refresh():
+    """联网刷新授权 lease"""
+    from omnicrawl.licensing import LicenseError
+
+    try:
+        status = _license_manager().refresh()
+    except LicenseError as exc:
+        typer.echo(f"❌ {exc}", err=True)
+        raise typer.Exit(2) from exc
+    _print_license_status(status)
+
+
+@license_app.command("deactivate")
+def license_deactivate(
+    local_only: bool = typer.Option(
+        False, "--local-only", help="只清本地授权（服务端名额需另行释放）"
+    ),
+    yes: bool = typer.Option(False, "--yes", "-y", help="跳过确认"),
+):
+    """解绑本机，释放 1 个设备名额（不删除本地数据/配置）"""
+    from omnicrawl.licensing import LicenseError
+
+    if not yes:
+        typer.confirm("解绑后本机将需要重新激活才能抓取，确认解绑？", abort=True)
+    try:
+        status = _license_manager().deactivate(local_only=local_only)
+    except LicenseError as exc:
+        typer.echo(f"❌ {exc}", err=True)
+        raise typer.Exit(2) from exc
+    typer.echo("✅ 已解绑本机，设备名额已释放（本地数据与配置保留）。")
+    _print_license_status(status)
+
 
 # 模式选项
 MODE_OPTION = typer.Option(
@@ -103,6 +219,7 @@ def fetch(
     output: Optional[Path] = typer.Option(None, "--output", "-o", help="输出到文件"),
 ):
     """抓取单个 URL 并输出结果"""
+    _ensure_license_or_exit()
     from omnicrawl.config import load_config, merge_cli_config, apply_config_to_client
 
     config_data = load_config()
@@ -161,6 +278,7 @@ def batch(
     ),
 ):
     """批量抓取多个 URL"""
+    _ensure_license_or_exit()
     from omnicrawl.config import load_config, merge_cli_config, apply_config_to_client
 
     config_data = load_config()
